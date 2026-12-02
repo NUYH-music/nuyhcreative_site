@@ -64,8 +64,9 @@ a{color:inherit;text-underline-offset:.2em}
 .ti{font-size:5cqw;font-weight:700;letter-spacing:.2em;padding-left:.2em}
 .su{font-size:1.4cqw;letter-spacing:.3em}
 .hd{font-size:1.65cqw;letter-spacing:.15em;margin-bottom:.4cqw}
-.sb{font-size:1.5cqw;letter-spacing:.15em;margin-bottom:.4cqw}
-.ln{font-size:1.5cqw}
+.sb{font-size:1.3cqw;letter-spacing:.15em;margin-bottom:.4cqw} /* 1.5 → 1.3 */
+.ln{font-size:1.25cqw} /* 1.5 → 1.25 */
+.cs{font-size:1.05cqw;letter-spacing:.15em} /* COMING SOON은 내용보다 더 작게 */
 .hz,.cl,#trk{position:absolute}
 .hz{left:0;right:0;top:75%;border-top:1px solid rgba(110,255,60,.35)}
 .cl{left:50%;top:75%;height:22%;border-left:1px dashed rgba(110,255,60,.35)}
@@ -81,15 +82,15 @@ a{color:inherit;text-underline-offset:.2em}
 .tg .it.cur{opacity:1}
 .tg img{width:5cqw;height:5cqw;object-fit:cover;border:1px solid currentColor;flex:none}
 /* 하단 좌측: SELECT TRACK 안내 (전원 켜졌을 때만) */
-#stk{position:absolute;left:3%;bottom:2.5%;display:none;align-items:center;gap:.9cqw;font-size:1.2cqw;letter-spacing:.15em;line-height:1.35}
+#stk{position:absolute;left:3%;bottom:2.5%;display:none;align-items:center;gap:.8cqw;font-size:1cqw;letter-spacing:.15em;line-height:1.35} /* 1.2 → 1 */
 .on #stk{display:flex}
-.kt{width:2.4cqw}
-.kc{display:block;width:2.4cqw;height:2.4cqw;border:.1cqw solid currentColor;border-radius:50%}
-.ka{display:flex;justify-content:space-between;font-size:.8cqw;line-height:1;margin-top:.2cqw}
+.kt{width:2.2cqw}
+.kc{display:block;width:2.2cqw;height:2.2cqw;border:.1cqw solid currentColor;border-radius:50%}
+.ka{display:flex;justify-content:space-between;font-size:.7cqw;line-height:1;margin-top:.2cqw}
 .ka b{font-weight:400}
 .kl{display:flex;flex-direction:column}
 /* 스포티파이 링크: 트랙 줄 오른쪽, 전원 켜졌을 때만 표시 */
-#sp{position:absolute;right:3%;bottom:2.5%;font-size:1.2cqw;letter-spacing:.15em;display:none}
+#sp{position:absolute;right:3%;bottom:2.5%;font-size:1cqw;letter-spacing:.15em;display:none} /* 1.2 → 1 */
 .on #sp{display:block}
 .hint{display:none;font-size:.85rem;opacity:.7;margin:.6rem 1rem 0;text-align:center}
 footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
@@ -144,8 +145,6 @@ footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
 <div id="stk" aria-hidden="true"><div class="kt"><i class="kc"></i><div class="ka"><b>◀</b><b>▶</b></div></div><div class="kl"><span>SELECT TRACK</span><span>PREVIEW</span></div></div>
 </div>
 </div>
-</div>
-</div>
 <p class="hint">Rotate your phone for the full panel.<br>전체 화면으로 보려면 폰을 가로로 돌려주세요.</p>
 <section class="plain">
 <h1>NUYH CREATIVE</h1>
@@ -165,15 +164,15 @@ footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
 const PAGES={
  about:[{h:"ABOUT",l:["NUYH CREATIVE is an independent studio","making multimedia art across","music, sound, visual and games.","음악, 사운드, 비주얼, 게임을 아우르는","멀티미디어 아트 스튜디오입니다."]},
         {h:"ABOUT",s:"MUSIC & SOUND",l:["Composition and sound design.","작곡과 사운드 디자인."]},
-        {h:"ABOUT",s:"VISUAL",l:["Multimedia work.","COMING SOON"]},
-        {h:"ABOUT",s:"GAME",l:["Independent game development.","Home of GOTBOY.","독립 게임 개발."]}],
+        {h:"ABOUT",s:"VISUAL",l:["Multimedia work."]}, 
+        {h:"ABOUT",s:"GAME",l:["Game development.","게임 개발."]}], 
  works:[{h:"WORKS",l:["Works by NUYH CREATIVE","in music, visual and games.","음악, 비주얼, 게임 작품을 소개합니다."]},
         {h:"WORKS",s:"MUSIC & SOUND",m:1,l:[]},
         {h:"WORKS",s:"VISUAL",l:["COMING SOON"]},
         {h:"WORKS",s:"GAME",i:"assets/gotboy_appicon.png",l:["GOTBOY","Retro pixel-art runner & boss fight game",["gotboy.nuyhcreative.com","https://gotboy.nuyhcreative.com"]]}],
  store:[{h:"STORE",l:["Official goods from NUYH CREATIVE:","music goods and game goods.","음원 굿즈와 게임 굿즈를 소개합니다."]},
         {h:"STORE",s:"MUSIC GOODS",l:["COMING SOON"]},
-        {h:"STORE",s:"GAME GOODS",l:["GOTBOY goods.","COMING SOON"]}],
+        {h:"STORE",s:"GAME GOODS",l:["COMING SOON"]}],
  contact:[{h:"CONTACT",l:[{p:"MUSIC - ",a:["contact@nuyhcreative.com","mailto:contact@nuyhcreative.com"]},{p:"GAME - ",a:["support-gotboy@nuyhcreative.com","mailto:support-gotboy@nuyhcreative.com"]}]}]
 };
 /* n = 화면 표시 이름, c = 자켓 (곡 추가/삭제는 이 줄만) */
@@ -215,7 +214,7 @@ function mk(c,x){
       const im=new Image(); im.alt=""; im.draggable=false; im.onerror=()=>im.remove(); im.src=t.c;
       const s=document.createElement("span"); s.textContent=t.n; it.append(im,s); d.append(it); });
   }
-  else d.textContent=x;
+  else{ d.textContent=x; if(x==="COMING SOON") d.className+=" cs"; }
   return d;
 }
 function show(){
@@ -226,7 +225,6 @@ function show(){
   else{
     const list=PAGES[S.page], p=list[Math.min(S.sub[S.page]|0,list.length-1)];
     rows.push(["hd","▶ "+p.h]); if(p.s) rows.push(["sb",p.s]);
-    const im=p.m?TRACKS[S.tr].c:p.i; // 이미지 경로 (m:1 = 음악 화면, 현재 곡 자켓)
     if(p.m) rows.push(["tg",{g:1}]); // 음악: 곡 목록 2x2
     else if(p.i) rows.push(["mx",{i:p.i,l:p.l}]); // 게임: 앱 아이콘 + 글
     else p.l.forEach(x=>rows.push(["ln",x]));
