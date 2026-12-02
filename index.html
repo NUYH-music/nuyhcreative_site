@@ -75,6 +75,19 @@ a{color:inherit;text-underline-offset:.2em}
 .mx{display:flex;align-items:center;gap:2cqw;margin-top:.6cqw}
 .mx img{width:9cqw;height:9cqw;object-fit:cover;border:1px solid currentColor;flex:none}
 .mt{display:flex;flex-direction:column;gap:.35cqw;text-align:left}
+/* WORKS 음악 화면: 곡 목록 2x2 (자켓+이름), 재생 중인 곡만 밝게 */
+.tg{display:grid;grid-template-columns:repeat(2,auto);gap:1.2cqw 3cqw}
+.tg .it{display:flex;align-items:center;gap:1cqw;font-size:1.2cqw;letter-spacing:.1em;text-align:left;opacity:.5;transition:opacity .2s}
+.tg .it.cur{opacity:1}
+.tg img{width:5cqw;height:5cqw;object-fit:cover;border:1px solid currentColor;flex:none}
+/* 하단 좌측: SELECT TRACK 안내 (전원 켜졌을 때만) */
+#stk{position:absolute;left:3%;bottom:2.5%;display:none;align-items:center;gap:.9cqw;font-size:1.2cqw;letter-spacing:.15em;line-height:1.35}
+.on #stk{display:flex}
+.kt{width:2.4cqw}
+.kc{display:block;width:2.4cqw;height:2.4cqw;border:.1cqw solid currentColor;border-radius:50%}
+.ka{display:flex;justify-content:space-between;font-size:.8cqw;line-height:1;margin-top:.2cqw}
+.ka b{font-weight:400}
+.kl{display:flex;flex-direction:column}
 /* 스포티파이 링크: 트랙 줄 오른쪽, 전원 켜졌을 때만 표시 */
 #sp{position:absolute;right:3%;bottom:2.5%;font-size:1.2cqw;letter-spacing:.15em;display:none}
 .on #sp{display:block}
@@ -125,8 +138,11 @@ footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
 <div class="hz"></div><div class="cl"></div>
 <canvas id="cv"></canvas>
 <div id="trk">▶ TRACK 01</div>
-<!-- 추가: 스포티파이 링크 (아티스트 페이지 고정) -->
-<a id="sp" href="https://open.spotify.com/artist/4tMSkbA11vMB3csTwsiCNJ" target="_blank" rel="noopener noreferrer">SPOTIFY ↗</a>
+<!-- 스포티파이 링크 (아티스트 페이지 고정) -->
+<a id="sp" href="..." target="_blank" rel="noopener noreferrer">FULL: SPOTIFY ↗</a>
+<!-- 하단 좌측 SELECT TRACK (TRACK 노브 모양: 선 없는 동그라미 + ◀ ▶) -->
+<div id="stk" aria-hidden="true"><div class="kt"><i class="kc"></i><div class="ka"><b>◀</b><b>▶</b></div></div><div class="kl"><span>SELECT TRACK</span><span>PREVIEW</span></div></div>
+</div>
 </div>
 </div>
 </div>
@@ -162,10 +178,10 @@ const PAGES={
 };
 /* n = 화면 표시 이름, c = 자켓 (곡 추가/삭제는 이 줄만) */
 const TRACKS=[
-  {f:"assets/nuyh_seoul.mp3",n:"01 SEOUL",c:"assets/nuyh_seoul.jpg"},
-  {f:"assets/nuyh_berlin.mp3",n:"02 BERLIN",c:"assets/nuyh_berlin.jpg"},
-  {f:"assets/nuyh_buzzzzzy.mp3",n:"03 BUZZZZZY!",c:"assets/nuyh_buzzzzzy.jpg"},
-  {f:"assets/nuyh_la.mp3",n:"04 L.A.",c:"assets/nuyh_la.jpg"}
+  {f:"assets/nuyh_seoul.mp3",n:"NUYH - SEOUL",c:"assets/nuyh_seoul.jpg"},
+  {f:"assets/nuyh_berlin.mp3",n:"NUYH - Berlin",c:"assets/nuyh_berlin.jpg"},
+  {f:"assets/nuyh_buzzzzzy.mp3",n:"NUYH - buzzzzzy!",c:"assets/nuyh_buzzzzzy.jpg"},
+  {f:"assets/nuyh_la.mp3",n:"NUYH - L.A.",c:"assets/nuyh_la.jpg"}
 ];
 /* ================================================================ */
 /* toggle art (vector) + screen grid */
@@ -181,7 +197,7 @@ const $=s=>document.querySelector(s), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v
 const S={on:0,wave:1,music:1,page:null,sub:{about:0,works:0,store:0},tr:0,bad:0}, V={int:.5,zoom:.5,vol:.5};
 const SEC=["about","works","store","contact"], POS={aboutp:"about",worksp:"works",storep:"store"};
 const wrap=$("#w"),info=$("#info"),trk=$("#trk"),sk=$("#sk"),cv=$("#cv"),ctx=cv.getContext("2d");
-const aud=new Audio(); aud.loop=true; aud.preload="none"; aud.volume=V.vol;
+const aud=new Audio(); aud.preload="none"; aud.volume=V.vol; // aud.loop=true 삭제
 let AC,an,buf;
 
 /* ---- screen text ---- */
@@ -193,6 +209,11 @@ function mk(c,x){
   else if(x&&x.i){ // 이미지(왼쪽) + 글(오른쪽)
     const im=new Image(); im.alt=""; im.draggable=false; im.onerror=()=>im.remove(); im.src=x.i; // 파일 없으면 이미지만 숨김
     const t=document.createElement("div"); t.className="mt"; x.l.forEach(y=>t.append(mk("ln",y))); d.append(im,t);
+  }
+  else if(x&&x.g){ // 곡 목록 (자켓+이름), 재생 중인 곡은 cur
+    TRACKS.forEach((t,j)=>{ const it=document.createElement("div"); it.className="it"+(j===S.tr?" cur":"");
+      const im=new Image(); im.alt=""; im.draggable=false; im.onerror=()=>im.remove(); im.src=t.c;
+      const s=document.createElement("span"); s.textContent=t.n; it.append(im,s); d.append(it); });
   }
   else d.textContent=x;
   return d;
@@ -206,13 +227,14 @@ function show(){
     const list=PAGES[S.page], p=list[Math.min(S.sub[S.page]|0,list.length-1)];
     rows.push(["hd","▶ "+p.h]); if(p.s) rows.push(["sb",p.s]);
     const im=p.m?TRACKS[S.tr].c:p.i; // 이미지 경로 (m:1 = 음악 화면, 현재 곡 자켓)
-    if(im) rows.push(["mx",{i:im,l:p.m?[TRACKS[S.tr].n,"PREVIEW"]:p.l}]);
+    if(p.m) rows.push(["tg",{g:1}]); // 음악: 곡 목록 2x2
+    else if(p.i) rows.push(["mx",{i:p.i,l:p.l}]); // 게임: 앱 아이콘 + 글
     else p.l.forEach(x=>rows.push(["ln",x]));
   }
   rows.forEach(([c,x],i)=>{ const d=mk(c,x); d.style.animationDelay=(i*.14)+"s"; info.append(d); });
   sk.style.transform="rotate("+(45*(S.sub[S.page]|0))+"deg)";
 }
-function label(){ const n=TRACKS[S.tr].n; trk.textContent=S.on?(S.bad&&S.music?n+" — NO SIGNAL":"▶ "+n):""; }
+function label(){ const n=TRACKS[S.tr].n; trk.textContent=S.on?(S.bad&&S.music?"NO SIGNAL":"▶ "+n):""; } // NO SIGNAL은 짧게 (우측 링크와 겹침 방지)
 function leds(){
   const on=S.on;
   $("#l-power").classList.toggle("lit",!!on);
@@ -223,10 +245,21 @@ function leds(){
 /* ---- audio ---- */
 function loadTrack(){
   S.bad=0; aud.src=TRACKS[S.tr].f; label();
-  if(S.page==="works"&&PAGES.works[S.sub.works|0]?.m) show(); // 음악 화면이면 자켓 갱신
+  document.querySelectorAll(".tg .it").forEach((e,j)=>e.classList.toggle("cur",j===S.tr)); // 곡 목록 강조 갱신 (재렌더 없이)
   if(S.on&&S.music) aud.play().catch(()=>{S.bad=1;label();});
 }
 aud.addEventListener("error",()=>{S.bad=1;label();});
+// 곡이 끝나면 다음 곡 (1-2-3-4-1), 에러 상태면 넘기지 않음
+aud.addEventListener("ended",()=>{ if(S.on&&S.music&&!S.bad) K.track.step(1); });
+// 화면 잠금/탭 이동 시 일시정지, 돌아오면 이어서 재생
+let hid=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ if(S.on&&S.music&&!aud.paused){ aud.pause(); hid=1; } return; }
+  if(!hid) return; hid=0;
+  if(!S.on||!S.music) return;
+  if(AC&&AC.state!=="running") AC.resume().catch(()=>{});
+  aud.play().catch(()=>setMusic(0)); // 재생이 막히면 MUSIC 토글을 OFF로 표시 (다시 켜면 재생)
+});
 function setMusic(v){
   S.music=v?1:0; $("#t-music").classList.toggle("on",!!S.music); $("#t-music").setAttribute("aria-pressed",!!S.music);
   if(S.music&&S.on){
