@@ -71,6 +71,13 @@ a{color:inherit;text-underline-offset:.2em}
 .cl{left:50%;top:75%;height:22%;border-left:1px dashed rgba(110,255,60,.35)}
 #cv{position:absolute;left:0;top:76%;width:100%;height:18%}
 #trk{left:0;right:0;bottom:2.5%;text-align:center;font-size:1.2cqw;letter-spacing:.15em}
+/* 이미지(왼쪽) + 글(오른쪽) 줄: 음악 자켓, 게임 아이콘 */
+.mx{display:flex;align-items:center;gap:2cqw;margin-top:.6cqw}
+.mx img{width:9cqw;height:9cqw;object-fit:cover;border:1px solid currentColor;flex:none}
+.mt{display:flex;flex-direction:column;gap:.35cqw;text-align:left}
+/* 스포티파이 링크: 트랙 줄 오른쪽, 전원 켜졌을 때만 표시 */
+#sp{position:absolute;right:3%;bottom:2.5%;font-size:1.2cqw;letter-spacing:.15em;display:none}
+.on #sp{display:block}
 .hint{display:none;font-size:.85rem;opacity:.7;margin:.6rem 1rem 0;text-align:center}
 footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
 .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -118,6 +125,9 @@ footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
 <div class="hz"></div><div class="cl"></div>
 <canvas id="cv"></canvas>
 <div id="trk">▶ TRACK 01</div>
+<!-- 추가: 스포티파이 링크 (아티스트 페이지 고정) -->
+<a id="sp" href="https://open.spotify.com/artist/4tMSkbA11vMB3csTwsiCNJ" target="_blank" rel="noopener noreferrer">SPOTIFY ↗</a>
+</div>
 </div>
 </div>
 <p class="hint">Rotate your phone for the full panel.<br>전체 화면으로 보려면 폰을 가로로 돌려주세요.</p>
@@ -142,20 +152,20 @@ const PAGES={
         {h:"ABOUT",s:"VISUAL",l:["Multimedia work.","COMING SOON"]},
         {h:"ABOUT",s:"GAME",l:["Independent game development.","Home of GOTBOY.","독립 게임 개발."]}],
  works:[{h:"WORKS",l:["Works by NUYH CREATIVE","in music, visual and games.","음악, 비주얼, 게임 작품을 소개합니다."]},
-        {h:"WORKS",s:"MUSIC & SOUND",l:["COMING SOON"]},
+        {h:"WORKS",s:"MUSIC & SOUND",m:1,l:[]},
         {h:"WORKS",s:"VISUAL",l:["COMING SOON"]},
-        {h:"WORKS",s:"GAME",l:["GOTBOY","Retro pixel-art runner & boss fight game",["gotboy.nuyhcreative.com","https://gotboy.nuyhcreative.com"]]}],
+        {h:"WORKS",s:"GAME",i:"assets/gotboy_appicon.png",l:["GOTBOY","Retro pixel-art runner & boss fight game",["gotboy.nuyhcreative.com","https://gotboy.nuyhcreative.com"]]}],
  store:[{h:"STORE",l:["Official goods from NUYH CREATIVE:","music goods and game goods.","음원 굿즈와 게임 굿즈를 소개합니다."]},
         {h:"STORE",s:"MUSIC GOODS",l:["COMING SOON"]},
         {h:"STORE",s:"GAME GOODS",l:["GOTBOY goods.","COMING SOON"]}],
  contact:[{h:"CONTACT",l:[{p:"MUSIC - ",a:["contact@nuyhcreative.com","mailto:contact@nuyhcreative.com"]},{p:"GAME - ",a:["support-gotboy@nuyhcreative.com","mailto:support-gotboy@nuyhcreative.com"]}]}]
 };
-/* ===== EDIT HERE: tracks. f = file in assets/, n = name shown on screen. Add or remove lines freely. ===== */
+/* n = 화면 표시 이름, c = 자켓 (곡 추가/삭제는 이 줄만) */
 const TRACKS=[
-  {f:"assets/track01.mp3",n:"TRACK 01"},
-  {f:"assets/track02.mp3",n:"TRACK 02"},
-  {f:"assets/track03.mp3",n:"TRACK 03"},
-  {f:"assets/track04.mp3",n:"TRACK 04"}
+  {f:"assets/nuyh_seoul.mp3",n:"01 SEOUL",c:"assets/nuyh_seoul.jpg"},
+  {f:"assets/nuyh_berlin.mp3",n:"02 BERLIN",c:"assets/nuyh_berlin.jpg"},
+  {f:"assets/nuyh_buzzzzzy.mp3",n:"03 BUZZZZZY!",c:"assets/nuyh_buzzzzzy.jpg"},
+  {f:"assets/nuyh_la.mp3",n:"04 L.A.",c:"assets/nuyh_la.jpg"}
 ];
 /* ================================================================ */
 /* toggle art (vector) + screen grid */
@@ -175,6 +185,18 @@ const aud=new Audio(); aud.loop=true; aud.preload="none"; aud.volume=V.vol;
 let AC,an,buf;
 
 /* ---- screen text ---- */
+// 한 줄 요소 생성: 텍스트 / 링크 / 라벨+링크 / 이미지+글
+function mk(c,x){
+  const d=document.createElement("div"); d.className=c;
+  if(Array.isArray(x)){ (Array.isArray(x[0])?x:[x]).forEach((l,j)=>{ if(j) d.append(" · "); const a=document.createElement("a"); a.href=l[1]; a.textContent=l[0]; a.rel="noopener"; if(l[1].startsWith("http")) a.target="_blank"; d.append(a); }); }
+  else if(x&&x.p){ d.append(x.p); const a=document.createElement("a"); a.href=x.a[1]; a.textContent=x.a[0]; d.append(a); } // 라벨+링크
+  else if(x&&x.i){ // 이미지(왼쪽) + 글(오른쪽)
+    const im=new Image(); im.alt=""; im.draggable=false; im.onerror=()=>im.remove(); im.src=x.i; // 파일 없으면 이미지만 숨김
+    const t=document.createElement("div"); t.className="mt"; x.l.forEach(y=>t.append(mk("ln",y))); d.append(im,t);
+  }
+  else d.textContent=x;
+  return d;
+}
 function show(){
   info.replaceChildren(); $("#sel-t").textContent=Object.values(POS).includes(S.page)?"SELECT POSITION":"SELECT"; // CONTACT has no position knob
   if(!S.on) return;
@@ -182,15 +204,12 @@ function show(){
   if(!S.page){ rows.push(["ti","NUYH"],["su","MUSIC / SOUND / VISUAL / GAME"]); }
   else{
     const list=PAGES[S.page], p=list[Math.min(S.sub[S.page]|0,list.length-1)];
-    rows.push(["hd","▶ "+p.h]); if(p.s) rows.push(["sb",p.s]); p.l.forEach(x=>rows.push(["ln",x]));
+    rows.push(["hd","▶ "+p.h]); if(p.s) rows.push(["sb",p.s]);
+    const im=p.m?TRACKS[S.tr].c:p.i; // 이미지 경로 (m:1 = 음악 화면, 현재 곡 자켓)
+    if(im) rows.push(["mx",{i:im,l:p.m?[TRACKS[S.tr].n,"PREVIEW"]:p.l}]);
+    else p.l.forEach(x=>rows.push(["ln",x]));
   }
-  rows.forEach(([c,x],i)=>{
-    const d=document.createElement("div"); d.className=c; d.style.animationDelay=(i*.14)+"s";
-    if(Array.isArray(x)){ (Array.isArray(x[0])?x:[x]).forEach((l,j)=>{ if(j) d.append(" · "); const a=document.createElement("a"); a.href=l[1]; a.textContent=l[0]; a.rel="noopener"; if(l[1].startsWith("http")) a.target="_blank"; d.append(a); }); }
-    else if(x&&x.p){ d.append(x.p); const a=document.createElement("a"); a.href=x.a[1]; a.textContent=x.a[0]; d.append(a); } // label + link
-    else d.textContent=x;
-    info.append(d);
-  });
+  rows.forEach(([c,x],i)=>{ const d=mk(c,x); d.style.animationDelay=(i*.14)+"s"; info.append(d); });
   sk.style.transform="rotate("+(45*(S.sub[S.page]|0))+"deg)";
 }
 function label(){ const n=TRACKS[S.tr].n; trk.textContent=S.on?(S.bad&&S.music?n+" — NO SIGNAL":"▶ "+n):""; }
@@ -204,6 +223,7 @@ function leds(){
 /* ---- audio ---- */
 function loadTrack(){
   S.bad=0; aud.src=TRACKS[S.tr].f; label();
+  if(S.page==="works"&&PAGES.works[S.sub.works|0]?.m) show(); // 음악 화면이면 자켓 갱신
   if(S.on&&S.music) aud.play().catch(()=>{S.bad=1;label();});
 }
 aud.addEventListener("error",()=>{S.bad=1;label();});
