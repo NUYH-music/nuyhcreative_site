@@ -73,24 +73,25 @@ a{color:inherit;text-underline-offset:.2em}
 #cv{position:absolute;left:0;top:76%;width:100%;height:18%}
 #trk{left:0;right:0;bottom:2.5%;text-align:center;font-size:1.2cqw;letter-spacing:.15em}
 /* 이미지(왼쪽) + 글(오른쪽) 줄: 음악 자켓, 게임 아이콘 */
-.mx{display:flex;align-items:center;gap:2cqw;margin-top:.6cqw}
-.mx img{width:9cqw;height:9cqw;object-fit:cover;border:1px solid currentColor;flex:none}
-.mt{display:flex;flex-direction:column;gap:.35cqw;text-align:left}
+/* 게임: 앱 아이콘(위, 가운데) + 글(아래, 가운데) */
+.mx{display:flex;flex-direction:column;align-items:center;gap:.5cqw}
+.mt{display:flex;flex-direction:column;align-items:center;gap:.1cqw;text-align:center;line-height:1.4}
+/* 음악 자켓(.tg)과 게임 아이콘(.mx)은 같은 크기: 여기 한 곳에서만 조절 */
+.mx img,.tg img{width:5cqw;height:5cqw;object-fit:cover;border:1px solid currentColor;flex:none}
 /* WORKS 음악 화면: 곡 목록 2x2 (자켓+이름), 재생 중인 곡만 밝게 */
 .tg{display:grid;grid-template-columns:repeat(2,auto);gap:1.2cqw 3cqw}
 .tg .it{display:flex;align-items:center;gap:1cqw;font-size:1.2cqw;letter-spacing:.1em;text-align:left;opacity:.5;transition:opacity .2s}
 .tg .it.cur{opacity:1}
-.tg img{width:5cqw;height:5cqw;object-fit:cover;border:1px solid currentColor;flex:none}
 /* 하단 좌측: SELECT TRACK 안내 (전원 켜졌을 때만) */
-#stk{position:absolute;left:3%;bottom:2.5%;display:none;align-items:center;gap:.8cqw;font-size:1cqw;letter-spacing:.15em;line-height:1.35} /* 1.2 → 1 */
+#stk{position:absolute;left:3%;bottom:2.5%;display:none;align-items:center;gap:.7cqw;font-size:.85cqw;letter-spacing:.15em;line-height:1.35} /* 1 → .85 */
 .on #stk{display:flex}
-.kt{width:2.2cqw}
-.kc{display:block;width:2.2cqw;height:2.2cqw;border:.1cqw solid currentColor;border-radius:50%}
-.ka{display:flex;justify-content:space-between;font-size:.7cqw;line-height:1;margin-top:.2cqw}
+.kt{width:2cqw}
+.kc{display:block;width:2cqw;height:2cqw;border:.1cqw solid currentColor;border-radius:50%}
+.ka{display:flex;justify-content:space-between;font-size:.6cqw;line-height:1;margin-top:.2cqw}
 .ka b{font-weight:400}
 .kl{display:flex;flex-direction:column}
 /* 스포티파이 링크: 트랙 줄 오른쪽, 전원 켜졌을 때만 표시 */
-#sp{position:absolute;right:3%;bottom:2.5%;font-size:1cqw;letter-spacing:.15em;display:none} /* 1.2 → 1 */
+#sp{position:absolute;right:3%;bottom:2.5%;font-size:.85cqw;letter-spacing:.15em;display:none} /* 1 → .85 */
 .on #sp{display:block}
 .hint{display:none;font-size:.85rem;opacity:.7;margin:.6rem 1rem 0;text-align:center}
 footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
@@ -140,7 +141,7 @@ footer{font-size:.8rem;opacity:.65;padding:.5rem 1rem;text-align:center}
 <canvas id="cv"></canvas>
 <div id="trk">▶ TRACK 01</div>
 <!-- 스포티파이 링크 (아티스트 페이지 고정) -->
-<a id="sp" href="..." target="_blank" rel="noopener noreferrer">FULL: SPOTIFY ↗</a>
+<a id="sp" href="https://open.spotify.com/artist/4tMSkbA11vMB3csTwsiCNJ" target="_blank" rel="noopener noreferrer">FULL: SPOTIFY ↗</a>
 <!-- 하단 좌측 SELECT TRACK (TRACK 노브 모양: 선 없는 동그라미 + ◀ ▶) -->
 <div id="stk" aria-hidden="true"><div class="kt"><i class="kc"></i><div class="ka"><b>◀</b><b>▶</b></div></div><div class="kl"><span>SELECT TRACK</span><span>PREVIEW</span></div></div>
 </div>
